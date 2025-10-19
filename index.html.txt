@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tareas & Recompensas</title>
+
+<!-- Manifest -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#ffffff" />
+
+<!-- CSS -->
+<link rel="stylesheet" href="css/styles.css">
+
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="menuBtn" id="openMenu" aria-label="menu">☰</button>
+    <h1 id="sectionTitle">TAREAS & RECOMPENSAS</h1>
+    <div style="width:40px"></div>
+  </header>
+
+  <!-- Drawer / menú lateral -->
+  <aside class="drawer" id="drawer">
+    <button class="closeDrawer" id="closeMenu">✕</button>
+    <nav>
+      <button onclick="showView('mainView')">Pantalla principal</button>
+      <button onclick="showView('editTasks')">Editar tareas</button>
+      <button onclick="showView('editRewards')">Editar recompensas</button>
+      <button onclick="showView('history')">Tiempos acumulados</button>
+      <hr/>
+      <button onclick="clearAll()" style="color:var(--danger)">Borrar todo</button>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- Vista principal -->
+    <section id="mainView" class="view active">
+      <div class="mainColumn">
+        <div id="saldoInfo" class="saldoText">Cargando saldo...</div>
+        <button class="bigBtn" onclick="openRegister('tarea')">REGISTRAR TAREA</button>
+        <button class="bigBtn" onclick="openRegister('recompensa')">REGISTRAR RECOMPENSA</button>
+        <button class="bigBtn" onclick="takeRandomTask()">TOMAR UNA TAREA</button>
+      </div>
+    </section>
+
+    <!-- Editar tareas -->
+    <section id="editTasks" class="view">
+      <div class="card">
+        <label>NUEVA TAREA</label>
+        <div class="row">
+          <input id="newTask" type="text" placeholder="Ej: Estudiar francés">
+          <button class="miniBtn primary" onclick="addTask()">AÑADIR</button>
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="card">
+        <label>TAREAS</label>
+        <ul class="list" id="tasksList"></ul>
+      </div>
+    </section>
+
+    <!-- Editar recompensas -->
+    <section id="editRewards" class="view">
+      <div class="card">
+        <label>NUEVA RECOMPENSA</label>
+        <div class="row">
+          <input id="newRewardName" type="text" placeholder="Ej: YouTube">
+        </div>
+
+        <div style="height:8px"></div>
+
+        <div class="row">
+          <div class="flex">
+            <label>Minutos de recompensa (unidad)</label>
+            <input id="newRewardMinutes" type="number" min="1" placeholder="Ej: 1">
+          </div>
+          <div style="width:12px"></div>
+          <div class="flex">
+            <label>Minutos de tarea requeridos (por la unidad)</label>
+            <input id="newRewardTaskMinutes" type="number" min="0" placeholder="Ej: 2">
+          </div>
+        </div>
+
+        <div style="height:8px"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="miniBtn" onclick="renderRewards()">Cancelar</button>
+          <button class="miniBtn primary" onclick="addReward()">AÑADIR</button>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+      <div class="card">
+        <label>RECOMPENSAS</label>
+        <ul class="list" id="rewardsList"></ul>
+      </div>
+    </section>
+
+    <!-- Historial / Tiempos acumulados -->
+    <section id="history" class="view">
+      <div class="toggleCard">
+        <div class="toggleHeader" onclick="toggleCard('tasksHist')">HISTORIAL DE TAREAS</div>
+        <div class="toggleContent" id="tasksHist">
+          <table>
+            <thead><tr><th>Fecha</th><th>Tarea</th><th>Minutos</th></tr></thead>
+            <tbody id="tasksTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="toggleCard">
+        <div class="toggleHeader" onclick="toggleCard('rewardsHist')">HISTORIAL DE RECOMPENSAS</div>
+        <div class="toggleContent" id="rewardsHist">
+          <table>
+            <thead><tr><th>Fecha</th><th>Recompensa</th><th>Minutos</th><th>Equivalente (min tareas)</th></tr></thead>
+            <tbody id="rewardsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registrar (inline) -->
+    <section id="register" class="view">
+      <div class="card">
+        <label id="regLabel">REGISTRAR</label>
+        <div class="row" style="margin-top:8px">
+          <select id="regSelect" class="flex"></select>
+          <input id="regMinutes" type="number" min="1" placeholder="Min">
+        </div>
+        <div style="height:10px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="miniBtn" onclick="showView('mainView')">CANCELAR</button>
+          <button class="miniBtn primary" onclick="saveRegister()">GUARDAR</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>App minimalista • Datos locales en tu dispositivo</footer>
+</div>
+
+<!-- JS -->
+<script src="js/app.js"></script>
+
+<!-- Service worker: cuando se cargue la app registramos el SW -->
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').then(
+      reg => console.log('SW registrado', reg),
+      err => console.log('Error SW', err)
+    );
+  });
+}
+</script>
+</body>
+</html>
